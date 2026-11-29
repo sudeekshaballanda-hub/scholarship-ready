@@ -65,6 +65,15 @@
     <!-- SECTION 2: Document Vault -->
     <div class="profile-section" style="margin-top: 30px;">
       <h2>📁 My Document Vault</h2>
+            <div style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 6px;">
+          <span>Vault Completion</span>
+          <span id="vaultProgressText">0%</span>
+        </div>
+        <div style="width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
+          <div id="vaultProgressBar" style="height: 100%; width: 0%; background: var(--accent); transition: width 0.4s ease;"></div>
+        </div>
+      </div>
       <p class="sub">Upload these documents once. We will securely check them against the requirements of any scholarship you want to apply for.</p>
       
       <div id="vaultList" class="vault-grid">
@@ -72,6 +81,14 @@
       </div>
     </div>
   </main>
+
+
+    <!-- Supabase Setup -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+
+  <!-- Your existing files (example for login.html) -->
+  <script src="js/auth.js"></script>
 
   <script src="js/profile.js"></script>
 </body>

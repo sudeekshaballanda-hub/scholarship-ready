@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Applications – ScholarshipReady</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .app-header { margin: 40px 0 20px 0; }
+    .app-header h1 { font-size: 1.8rem; color: var(--text); }
+    
+    .table-container {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+      margin-bottom: 40px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: #f8fafc; }
+    
+    .badge-applied { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-eligible { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-urgent { color: var(--danger); font-weight: 600; font-size: 0.85rem; }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .btn-view-sm { background: var(--primary); color: white; border: none; }
+    .btn-apply-sm { background: var(--accent); color: white; border: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">🎓 ScholarshipReady</a>
+      <nav class="nav" id="mainNav">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="applications.html" class="active">My Applications</a>
+        <a href="profile.html">My Profile</a>
+        <a href="#" onclick="logout()" style="background:#fee2e2; color:#b91c1c; padding: 6px 14px; border-radius: 999px; font-weight: 600;">Log Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <!-- Applied Scholarships -->
+    <div class="app-header">
+      <h1>✅ My Applied Scholarships</h1>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-top: 6px;">Track the applications you have already submitted.</p>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Scholarship Name</th>
+            <th>Date Applied</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="appliedTableBody">
+          <!-- JS populates this -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Eligible to Apply -->
+    <div class="app-header" style="margin-top: 50px;">
+      <h1>🎯 Eligible to Apply</h1>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-top: 6px;">Scholarships you qualify for, but haven't applied to yet.</p>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Scholarship Name</th>
+            <th>Amount</th>
+            <th>Last Date to Apply</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="eligibleTableBody">
+          <!-- JS populates this -->
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <script src="js/data.js"></script>
+  <script>
+    // 1. Check Login
+    const session = JSON.parse(localStorage.getItem("sr_session"));
+    if (!session) window.location.href = "login.html";
+
+    // 2. Setup Data
+    if (!session.applied) session.applied = {}; // Format: { "3": "2026-07-15" }
+    
+    const userProfile = session.profile || {};
+    const today = new Date();
+
+    function logout() {
+      localStorage.removeItem("sr_session");
+      window.location.href = "index.html";
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    // 3. Render Applied Table
+    const appliedTable = document.getElementById("appliedTableBody");
+    let appliedHtml = "";
+
+    Object.keys(session.applied).forEach(id => {
+      const sch = scholarships.find(s => s.id == id);
+      if (sch) {
+        appliedHtml += `
+          <tr>
+            <td><strong>${sch.name}</strong><br><span style="font-size:0.8rem; color:var(--muted);">${sch.provider}</span></td>
+            <td>${formatDate(session.applied[id])}</td>
+            <td>${formatDate(sch.deadline)}</td>
+            <td><span class="badge-applied">Applied</span></td>
+            <td><button class="btn-sm btn-view-sm" onclick="window.location.href='view.html?id=${sch.id}'">View Pack</button></td>
+          </tr>
+        `;
+      }
+    });
+
+    if (appliedHtml === "") {
+      appliedHtml = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding: 30px;">You haven't applied for any scholarships yet.</td></tr>`;
+    }
+    appliedTable.innerHTML = appliedHtml;
+
+    // 4. Render Eligible Table
+    const eligibleTable = document.getElementById("eligibleTableBody");
+    let eligibleHtml = "";
+
+    // Filter scholarships that are eligible and NOT applied
+    const eligibleScholarships = scholarships.filter(s => {
+      // Skip if already applied
+      if (session.applied[s.id]) return false;
+
+      // Check eligibility based on profile
+      const matchesLevel = !userProfile.level || s.level.includes(userProfile.level);
+      const matchesCategory = !userProfile.category || s.category.includes(userProfile.category);
+      const matchesIncome = !userProfile.income || (s.incomeLimit !== null && s.incomeLimit >= Number(userProfile.income));
+      
+      return matchesLevel && matchesCategory && matchesIncome;
+    });
+
+    eligibleScholarships.forEach(sch => {
+      const daysLeft = Math.ceil((new Date(sch.deadline) - today) / (1000 * 60 * 60 * 24));
+      const isUrgent = daysLeft <= 30 && daysLeft > 0;
+      
+      eligibleHtml += `
+        <tr>
+          <td><strong>${sch.name}</strong><br><span style="font-size:0.8rem; color:var(--muted);">${sch.provider}</span></td>
+          <td>${sch.amount}</td>
+          <td class="${isUrgent ? 'badge-urgent' : ''}">${formatDate(sch.deadline)} ${isUrgent ? '⚠️' : ''}</td>
+          <td>
+            <button class="btn-sm btn-apply-sm" onclick="markAsApplied(${sch.id})" style="margin-right: 5px;">Mark Applied</button>
+            <button class="btn-sm btn-view-sm" onclick="window.location.href='view.html?id=${sch.id}'">View</button>
+          </td>
+        </tr>
+      `;
+    });
+
+    if (eligibleHtml === "") {
+      eligibleHtml = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding: 30px;">No pending eligible scholarships found based on your profile.</td></tr>`;
+    }
+    eligibleTable.innerHTML = eligibleHtml;
+
+    // 5. Mark as Applied Function
+    window.markAsApplied = function(id) {
+      const dateStr = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+      session.applied[id] = dateStr;
+      
+      localStorage.setItem("sr_session", JSON.stringify(session));
+      
+      // Update master user list so it remembers for next login
+      let users = JSON.parse(localStorage.getItem("sr_users"));
+      const userIndex = users.findIndex(u => u.email === session.email);
+      if (userIndex !== -1) {
+        users[userIndex] = session;
+        localStorage.setItem("sr_users", JSON.stringify(users));
+      }
+
+      // Reload page to refresh tables
+      window.location.reload();
+    };
+  </script>
+</body>
+</html>

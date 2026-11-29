@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "A free, trust-first web platform that helps students find scholarships they're eligible for, check their documents against each scheme's requirements, and prepare a ready-to-submit application pack — without OTP sharing or cyber cafés.",
   "main": "index.js",
-"scripts": {
-  "start": "node app-server.js",
-  "dev": "live-server"
-},
+  "scripts": {
+    "start": "node app-server.js",
+    "dev": "live-server"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sudeekshaballanda-hub/scholarship-ready.git"
@@ -20,5 +20,9 @@
   "homepage": "https://github.com/sudeekshaballanda-hub/scholarship-ready#readme",
   "devDependencies": {
     "serve": "^14.2.8"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "dotenv": "^18.0.10"
   }
 }

@@ -75,6 +75,24 @@ function renderVault() {
   }).join("");
 }
 
+    // Calculate progress (only count the standard 6, ignore extra quick-uploads)
+  const totalDocs = standardDocs.length;
+  const uploadedDocs = standardDocs.filter(doc => session.vault[doc.id]).length; 
+  const percentage = Math.min(Math.round((uploadedDocs / totalDocs) * 100), 100); // Cap at 100%
+  
+  const progressBar = document.getElementById("vaultProgressBar");
+  const progressText = document.getElementById("vaultProgressText");
+  
+  if (progressBar && progressText) {
+    progressBar.style.width = percentage + "%";
+    progressText.textContent = `${uploadedDocs}/${totalDocs} Documents (${percentage}%)`;
+    
+    // Change color based on percentage
+    if (percentage === 100) progressBar.style.background = "#0f9d58"; // Green
+    else if (percentage > 50) progressBar.style.background = "#f59e0b"; // Orange
+    else progressBar.style.background = "#ef4444"; // Red
+  }
+
 // --- ROBUST IMAGE COMPRESSION LOGIC ---
 function compressImage(file, maxSizeKB, callback) {
   const reader = new FileReader();
@@ -243,7 +261,7 @@ function showToast(message, isError = false) {
 document.getElementById("logoutBtn").addEventListener("click", (e) => {
   e.preventDefault();
   localStorage.removeItem("sr_session");
-  window.location.href = "index.html";
+  window.location.href = "index.html"; // Goes to Landing Page
 });
 
 // Initial render

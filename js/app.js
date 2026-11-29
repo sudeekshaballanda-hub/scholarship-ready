@@ -6,19 +6,22 @@ const userProfile = session && session.profile ? session.profile : null;
 const navEl = document.getElementById("mainNav");
 if (navEl) {
   if (session) {
+    // User is logged in
     navEl.innerHTML = `
-      <a href="index.html" class="active">Dashboard</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="applications.html">My Applications</a>
       <a href="profile.html">My Profile</a>
       <a href="#" id="logoutBtn" style="background:#fee2e2; color:#b91c1c; padding: 6px 14px; border-radius: 999px; font-weight: 600;">Log Out</a>
     `;
     document.getElementById("logoutBtn").addEventListener("click", (e) => {
       e.preventDefault();
       localStorage.removeItem("sr_session");
-      window.location.href = "index.html";
+      window.location.href = "index.html"; // Log out goes to Landing Page
     });
   } else {
+    // User is not logged in
     navEl.innerHTML = `
-      <a href="index.html" class="active">Dashboard</a>
+      <a href="dashboard.html" class="active">Dashboard</a>
       <a href="login.html" style="color: var(--primary); font-weight: 600;">Log In / Sign Up</a>
     `;
   }

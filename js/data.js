@@ -74,7 +74,7 @@ const scholarships = [
       { name: "Bank Passbook", type: "pdf,jpg", maxKB: 300, note: "First page showing account number and IFSC", validity: "none" },
       { name: "Passport Photo", type: "jpg,png", maxKB: 200, note: "Recent passport-size photo, plain background", validity: "none" }
     ],
-    link: "https://www.kotakeducation.org"
+    link: "https://www.buddy4study.com/page/kotak-kanya-scholarship-2026-27"
   },
   {
     id: 5,
@@ -149,5 +149,115 @@ const scholarships = [
       { name: "Bank Passbook", type: "pdf,jpg", maxKB: 300, note: "First page showing account number and IFSC", validity: "none" }
     ],
     link: "https://www.buddy4study.com"
+  }
+
+    ,
+  {
+    id: 9,
+    name: "AICTE Pragati Scholarship for Girls",
+    provider: "AICTE",
+    type: "Government",
+    amount: "₹50,000/year",
+    deadline: "2026-11-30",
+    level: ["UG"],
+    category: ["General", "OBC", "SC", "ST", "EWS", "Minority"],
+    incomeLimit: 800000,
+    documents: [
+      { name: "Aadhaar Card", type: "pdf,jpg,png", maxKB: 500, note: "Front and back on one page", validity: "none" },
+      { name: "Income Certificate", type: "pdf", maxKB: 200, note: "Issued in current financial year", validity: "1year" },
+      { name: "Class 12 Marksheet", type: "pdf", maxKB: 500, note: "Board marksheet", validity: "none" },
+      { name: "Admission Proof", type: "pdf", maxKB: 300, note: "Admission/fee receipt", validity: "none" },
+      { name: "Bank Passbook", type: "pdf,jpg", maxKB: 300, note: "First page showing account number and IFSC", validity: "none" }
+    ],
+    link: "https://www.aicte-india.org/schemes/students-development-schemes"
+  },
+  {
+    id: 10,
+    name: "AICTE Saksham Scholarship for Differently Abled",
+    provider: "AICTE",
+    type: "Government",
+    amount: "₹50,000/year",
+    deadline: "2026-11-30",
+    level: ["UG", "PG"],
+    category: ["General", "OBC", "SC", "ST", "EWS", "Minority"],
+    incomeLimit: 800000,
+    documents: [
+      { name: "Aadhaar Card", type: "pdf,jpg,png", maxKB: 500, note: "Front and back on one page", validity: "none" },
+      { name: "Disability Certificate", type: "pdf", maxKB: 200, note: "40% or more disability", validity: "none" },
+      { name: "Income Certificate", type: "pdf", maxKB: 200, note: "Issued in current financial year", validity: "1year" },
+      { name: "Bank Passbook", type: "pdf,jpg", maxKB: 300, note: "First page showing account number and IFSC", validity: "none" }
+    ],
+    link: "https://www.aicte-india.org/schemes/students-development-schemes"
+  },
+  {
+    id: 11,
+    name: "Foundation for Excellence Scholarship",
+    provider: "Foundation for Excellence",
+    type: "Private",
+    amount: "Up to ₹60,000/year",
+    deadline: "2026-09-15",
+    level: ["UG", "PG"],
+    category: ["General", "OBC", "SC", "ST", "EWS", "Minority"],
+    incomeLimit: 300000,
+    documents: [
+      { name: "Aadhaar Card", type: "pdf,jpg,png", maxKB: 500, note: "Front and back", validity: "none" },
+      { name: "Income Certificate", type: "pdf", maxKB: 200, note: "Issued in current financial year", validity: "1year" },
+      { name: "Class 12 Marksheet", type: "pdf", maxKB: 500, note: "Board marksheet", validity: "none" },
+      { name: "Admission Proof", type: "pdf", maxKB: 300, note: "Admission letter", validity: "none" }
+    ],
+    link: "https://ffe.org/"
+  },
+  {
+    id: 12,
+    name: "Sitaram Jindal Foundation Scholarship",
+    provider: "Sitaram Jindal Foundation",
+    type: "Private",
+    amount: "₹500 - ₹2,500/month",
+    deadline: "2026-10-31",
+    level: ["Class 11", "Class 12", "UG", "PG"],
+    category: ["General", "OBC", "SC", "ST", "EWS", "Minority"],
+    incomeLimit: 450000,
+    documents: [
+      { name: "Aadhaar Card", type: "pdf,jpg,png", maxKB: 500, note: "Front and back", validity: "none" },
+      { name: "Income Certificate", type: "pdf", maxKB: 200, note: "Current financial year", validity: "1year" },
+      { name: "Previous Marksheet", type: "pdf", maxKB: 500, note: "Last passed exam", validity: "none" },
+      { name: "Bank Passbook", type: "pdf,jpg", maxKB: 300, note: "First page", validity: "none" }
+    ],
+    link: "https://www.sitaramjindalfoundation.org/"
+  },
+  {
+    id: 13,
+    name: "HDFC Bank Parivartan ECS Scholarship",
+    provider: "HDFC Bank",
+    type: "Private",
+    amount: "Up to ₹75,000",
+    deadline: "2026-12-31",
+    level: ["Class 11", "Class 12", "UG", "PG"],
+    category: ["General", "OBC", "SC", "ST", "EWS", "Minority"],
+    incomeLimit: 600000,
+    documents: [
+      { name: "Aadhaar Card", type: "pdf,jpg,png", maxKB: 500, note: "Front and back", validity: "none" },
+      { name: "Income Certificate", type: "pdf", maxKB: 200, note: "Current financial year", validity: "1year" },
+      { name: "Fee Receipt", type: "pdf,jpg", maxKB: 300, note: "Current academic year", validity: "none" },
+      { name: "Bank Passbook", type: "pdf,jpg", maxKB: 300, note: "First page", validity: "none" }
+    ],
+    link: "https://www.buddy4study.com/page/hdfc-bank-parivartan-ecs-scholarship"
+  },
+  {
+    id: 14,
+    name: "Vidyasaarathi Scholarship for ITI Students",
+    provider: "NSDL Vidyasaarathi",
+    type: "Private",
+    amount: "Up to ₹25,000",
+    deadline: "2026-11-10",
+    level: ["UG"],
+    category: ["General", "OBC", "SC", "ST", "EWS", "Minority"],
+    incomeLimit: 500000,
+    documents: [
+      { name: "Aadhaar Card", type: "pdf,jpg,png", maxKB: 500, note: "Front and back", validity: "none" },
+      { name: "Income Certificate", type: "pdf", maxKB: 200, note: "Current financial year", validity: "1year" },
+      { name: "Admission Proof", type: "pdf", maxKB: 300, note: "Institute admission letter", validity: "none" }
+    ],
+    link: "https://www.vidyasaarathi.co.in/"
   }
 ];

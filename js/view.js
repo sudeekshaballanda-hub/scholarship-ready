@@ -1,50 +1,92 @@
-console.log("detail.js loaded");
+console.log("view.js loaded");
 
 (function () {
-  console.log("URL:", window.location.href);
-
   const contentEl = document.getElementById("detailContent");
   const notFoundEl = document.getElementById("notFound");
 
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get("id");
-  console.log("ID Param:", idParam);
 
   if (!idParam) {
-    console.log("No ID in URL, showing error.");
     notFoundEl.hidden = false;
     document.querySelector("#notFound h2").textContent = "No scholarship selected";
-    document.querySelector("#notFound p").textContent = "Please go back to the dashboard and click 'View Details' on a card.";
     return;
   }
 
   const id = Number(idParam);
-  console.log("Searching for ID:", id);
-  console.log("Data available:", typeof scholarships);
-
   const sch = scholarships.find((s) => s.id === id);
-  console.log("Found scholarship:", sch ? sch.name : "NONE");
 
   if (!sch) {
     notFoundEl.hidden = false;
     document.querySelector("#notFound h2").textContent = "Scholarship not found";
-    document.querySelector("#notFound p").textContent = "The ID in the URL does not match any scholarship in our database.";
     return;
   }
 
-  const session = JSON.parse(localStorage.getItem("sr_session"));
-  const vault = session && session.vault ? session.vault : {};
+  // Function to render the document list
+  function renderDocuments() {
+    // ALWAYS fetch fresh session data from localStorage
+    const session = JSON.parse(localStorage.getItem("sr_session"));
+    const vault = session && session.vault ? session.vault : {};
+    
+    let missingCount = 0;
+    const docListEl = document.getElementById("docList");
 
-  function getVaultFile(docName) {
-    for (const key in vault) {
-      if (docName.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(docName.toLowerCase())) {
-        return vault[key];
-      }
+    docListEl.innerHTML = sch.documents.map((d) => {
+      // Foolproof matching: check if the doc name exists as a key OR is part of the string
+      const searchName = d.name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+      const isReady = Object.keys(vault).some(key => key.includes(searchName) || searchName.includes(key));
+      const uploadedFile = isReady ? vault[Object.keys(vault).find(key => key.includes(searchName) || searchName.includes(key))] : null;
+
+      if (!isReady) missingCount++;
+
+      return `
+        <li class="doc-item" style="border-left: 4px solid ${isReady ? 'var(--accent)' : 'var(--danger)'}; padding-left: 12px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div class="doc-name">${d.name}</div>
+              <div class="doc-note">${d.note}</div>
+              <div class="doc-rules" style="margin-top: 6px;">
+                <span>Max size: ${d.maxKB} KB</span>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              ${isReady 
+                ? `<span style="color: var(--accent); font-weight: bold; font-size: 0.85rem;">✅ In Vault</span>
+                   <div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">${uploadedFile}</div>` 
+                : `<span style="color: var(--danger); font-weight: bold; font-size: 0.85rem;">❌ Missing</span>
+                   <br>
+                   <button onclick="triggerQuickUpload('${d.name}')" style="margin-top: 6px; background: var(--primary); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;">Upload Now</button>`}
+            </div>
+          </div>
+        </li>
+      `;
+    }).join("");
+
+    // Update the readiness panel at the top
+    const readyAction = document.getElementById("readyAction");
+    const missingAlert = document.getElementById("missingDocsAlert");
+    const readinessMsg = document.getElementById("readinessMsg");
+    const readinessPanel = document.getElementById("readinessPanel");
+
+    if (!session) {
+      readinessMsg.textContent = "Log in to check if your documents are ready for this scholarship.";
+      missingAlert.style.display = "block";
+    } else if (missingCount > 0) {
+      readinessMsg.textContent = `You are missing ${missingCount} required document(s).`;
+      missingAlert.style.display = "block";
+      readyAction.style.display = "none";
+      readinessPanel.style.background = "#f8fafc";
+      readinessPanel.style.borderColor = "var(--border)";
+    } else {
+      readinessMsg.textContent = "All required documents found in your vault!";
+      missingAlert.style.display = "none";
+      readyAction.style.display = "block";
+      readinessPanel.style.background = "#f0fdf4";
+      readinessPanel.style.borderColor = "#bbf7d0";
     }
-    return null;
   }
 
-  document.title = `${sch.name} – ScholarshipReady`;
+  // Fill basic details
   document.getElementById("schName").textContent = sch.name;
   document.getElementById("schProvider").textContent = sch.provider;
   document.getElementById("schAmount").textContent = sch.amount;
@@ -56,78 +98,120 @@ console.log("detail.js loaded");
 
   const days = Math.ceil((new Date(sch.deadline) - new Date()) / (1000 * 60 * 60 * 24));
   const deadlineText = new Date(sch.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  const deadlineEl = document.getElementById("schDeadline");
-  deadlineEl.textContent = `${deadlineText}${days > 0 ? ` · ${days} days left` : " · closed"}`;
-  if (days <= 30 && days > 0) deadlineEl.classList.add("urgent");
-
+  document.getElementById("schDeadline").textContent = `${deadlineText}${days > 0 ? ` · ${days} days left` : " · closed"}`;
   document.getElementById("officialLink").href = sch.link;
 
-  let missingCount = 0;
-  const docListEl = document.getElementById("docList");
+  // --- QUICK UPLOAD LOGIC ---
+  let currentDocNameToUpload = "";
   
-  docListEl.innerHTML = sch.documents.map((d) => {
-    const uploadedFile = getVaultFile(d.name);
-    const isReady = !!uploadedFile;
-    if (!isReady) missingCount++;
+  window.triggerQuickUpload = function(docName) {
+    currentDocNameToUpload = docName;
+    document.getElementById("quickUploadInput").click();
+  };
 
-    return `
-      <li class="doc-item" style="border-left: 4px solid ${isReady ? 'var(--accent)' : 'var(--danger)'}; padding-left: 12px; margin-bottom: 12px;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-          <div>
-            <div class="doc-name">${d.name}</div>
-            <div class="doc-note">${d.note}</div>
-            <div class="doc-rules" style="margin-top: 6px;">
-              <span>Max size: ${d.maxKB} KB</span>
-            </div>
-          </div>
-          <div style="text-align: right;">
-            ${isReady 
-              ? `<span style="color: var(--accent); font-weight: bold; font-size: 0.85rem;">✅ In Vault</span>` 
-              : `<span style="color: var(--danger); font-weight: bold; font-size: 0.85rem;">❌ Missing</span>`}
-          </div>
-        </div>
-      </li>
-    `;
-  }).join("");
+  document.getElementById("quickUploadInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  const readyAction = document.getElementById("readyAction");
-  const missingAlert = document.getElementById("missingDocsAlert");
-  const readinessMsg = document.getElementById("readinessMsg");
-  const readinessPanel = document.getElementById("readinessPanel");
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      // Create a safe key (e.g., "Fee Receipt" -> "feereceipt")
+      const key = currentDocNameToUpload.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+      
+      const session = JSON.parse(localStorage.getItem("sr_session"));
+      if (!session.vault) session.vault = {};
+      
+      const sizeKB = Math.round(file.size / 1024);
+      // Save the name
+      session.vault[key] = `${file.name} (${sizeKB} KB)`;
+      
+      // Save the actual file data
+      localStorage.setItem(`sr_file_${session.email}_${key}`, event.target.result);
+      
+      // Update storage
+      localStorage.setItem("sr_session", JSON.stringify(session));
+      let users = JSON.parse(localStorage.getItem("sr_users"));
+      const userIndex = users.findIndex(u => u.email === session.email);
+      if (userIndex !== -1) {
+        users[userIndex] = session;
+        localStorage.setItem("sr_users", JSON.stringify(users));
+      }
 
-  if (!session) {
-    readinessMsg.textContent = "Log in to check if your documents are ready for this scholarship.";
-    missingAlert.style.display = "block";
-    missingAlert.innerHTML = `<p style="color: #7f1d1d; margin-bottom: 10px;">You must be logged in to verify your documents.</p><a href="login.html" class="btn-primary" style="display:inline-block; flex:none; background: #991b1b;">Log In Now</a>`;
-  } else if (missingCount > 0) {
-    readinessMsg.textContent = `You are missing ${missingCount} required document(s).`;
-    missingAlert.style.display = "block";
-  } else {
-    readinessMsg.textContent = "All required documents found in your vault!";
-    readyAction.style.display = "block";
-    readinessPanel.style.background = "#f0fdf4";
-    readinessPanel.style.borderColor = "#bbf7d0";
-  }
+      alert(`✅ ${currentDocNameToUpload} uploaded successfully!`);
+      
+      // Give localStorage 500ms to finish writing, then reload
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    };
+    reader.readAsDataURL(file);
+  });
 
+  // Initialize the list
+  renderDocuments();
+  contentEl.hidden = false;
+
+  // Generate PDF
   window.generatePack = function() {
+    // PDF code remains the same...
     document.getElementById("printSchName").textContent = sch.name;
     document.getElementById("printProvider").textContent = sch.provider;
     document.getElementById("printDeadline").textContent = deadlineText;
 
     const tbody = document.getElementById("printTableBody");
+    const session = JSON.parse(localStorage.getItem("sr_session"));
+    const vault = session.vault || {};
+    
     tbody.innerHTML = sch.documents.map(d => {
-      const file = getVaultFile(d.name);
+      const searchName = d.name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+      const keyFound = Object.keys(vault).find(key => key.includes(searchName) || searchName.includes(key));
+      const file = keyFound ? vault[keyFound] : "Not uploaded";
+      
       return `
         <tr>
           <td style="padding: 10px; border: 1px solid #ccc;">${d.name}</td>
           <td style="padding: 10px; border: 1px solid #ccc; font-family: monospace; font-size: 0.85rem;">${file}</td>
-          <td style="padding: 10px; border: 1px solid #ccc; font-size: 0.85rem;">Upload to ${d.name} field. Ensure it is under ${d.maxKB} KB.</td>
+          <td style="padding: 10px; border: 1px solid #ccc; font-size: 0.85rem;">Upload to ${d.name} field.</td>
         </tr>
       `;
     }).join("");
 
-    window.print();
+    const element = document.getElementById('printTemplate');
+    const opt = {
+      margin:       0.5,
+      filename:     `Scholarship_Pack_${sch.name.replace(/[^a-z0-9]/gi, '_')}.pdf`,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2 },
+      jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+
+    element.style.display = "block";
+    html2pdf().set(opt).from(element).save().then(() => {
+      element.style.display = "none";
+    });
   };
 
-  contentEl.hidden = false;
+      window.markAsAppliedView = function() {
+    const session = JSON.parse(localStorage.getItem("sr_session"));
+    if (!session) return;
+    
+    if (!session.applied) session.applied = {};
+    const dateStr = new Date().toISOString().split('T')[0];
+    
+    // 'sch.id' works here because this file ALREADY has access to the 'sch' variable
+    session.applied[sch.id] = dateStr; 
+    
+    localStorage.setItem("sr_session", JSON.stringify(session));
+    
+    // Update master user list
+    let users = JSON.parse(localStorage.getItem("sr_users"));
+    const userIndex = users.findIndex(u => u.email === session.email);
+    if (userIndex !== -1) {
+      users[userIndex] = session;
+      localStorage.setItem("sr_users", JSON.stringify(users));
+    }
+    
+    alert("Marked as applied! You can track this in 'My Applications'.");
+    window.location.href = "applications.html";
+  };
 })();
