@@ -3,185 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScholarshipReady – Never miss a scholarship again</title>
+  <title>ScholarshipReady – Don't miss any opportunity</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    body {
-      background-color: #f8fafc;
-    }
-
-    /* Full-screen Hero Wrapper */
+    /* (Keep all your existing CSS styles here, they are perfect) */
+    body { background-color: #f8fafc; }
     .hero-wrapper {
-      position: relative;
-      width: 100%;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      position: relative; width: 100%; min-height: 100vh; display: flex; flex-direction: column;
       background: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
     }
-
-    /* LIGHTER Dark overlay so the image is more visible */
     .hero-wrapper::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
+      content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
       background: linear-gradient(135deg, rgba(18, 50, 95, 0.4) 0%, rgba(30, 90, 168, 0.3) 100%);
       z-index: 1;
     }
-
-    /* Navigation */
     .landing-nav {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 24px 0;
-      width: 100%;
+      position: relative; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+      padding: 24px 0; width: 100%;
     }
-    .landing-nav a {
-      text-decoration: none;
-      font-weight: 600;
-      color: #ffffff;
-      transition: opacity 0.2s;
-    }
-    .landing-nav a:hover {
-      opacity: 0.8;
-    }
-
-    /* FIXED: Top Explore Button */
+    .landing-nav a { text-decoration: none; font-weight: 600; color: #ffffff; transition: opacity 0.2s; }
+    .landing-nav a:hover { opacity: 0.8; }
     .btn-nav-explore {
-      background: #ffffff;
-      color: var(--primary-dark) !important;
-      padding: 10px 24px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      background: #ffffff; color: var(--primary-dark) !important; padding: 10px 24px;
+      border-radius: 8px; font-size: 0.95rem; font-weight: 700; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     }
-    .btn-nav-explore:hover {
-      background: #f0f7ff;
-      transform: translateY(-2px);
-    }
-
-    /* Hero Content */
     .hero-content {
-      position: relative;
-      z-index: 10;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 0 20px;
+      position: relative; z-index: 10; flex: 1; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; padding: 0 20px;
     }
-
     .hero-content h1 {
-      font-size: 3.8rem;
-      color: #ffffff;
-      margin-bottom: 24px;
-      line-height: 1.15;
-      letter-spacing: -0.5px;
-      text-shadow: 0 4px 15px rgba(0,0,0,0.5);
-      max-width: 900px;
+      font-size: 3.8rem; color: #ffffff; margin-bottom: 24px; line-height: 1.15;
+      letter-spacing: -0.5px; text-shadow: 0 4px 15px rgba(0,0,0,0.5); max-width: 900px;
     }
     .hero-content p {
-      font-size: 1.3rem;
-      color: #ffffff;
-      max-width: 700px;
-      margin: 0 auto 40px auto;
-      line-height: 1.6;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      font-size: 1.3rem; color: #ffffff; max-width: 700px; margin: 0 auto 40px auto;
+      line-height: 1.6; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
-    
-    .hero-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-    }
+    .hero-buttons { display: flex; justify-content: center; gap: 20px; }
     .hero-buttons a {
-      text-decoration: none;
-      padding: 16px 36px;
-      border-radius: 12px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      transition: all 0.2s ease;
+      text-decoration: none; padding: 16px 36px; border-radius: 12px; font-size: 1.1rem;
+      font-weight: 600; transition: all 0.2s ease;
     }
-    
-    /* Hero Buttons */
-    .btn-create {
-      background: #ffffff;
-      color: var(--primary-dark) !important;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    }
-    .btn-create:hover { 
-      background: #f0f7ff; 
-      transform: translateY(-3px); 
-    }
-    
+    .btn-create { background: #ffffff; color: var(--primary-dark) !important; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+    .btn-create:hover { background: #f0f7ff; transform: translateY(-3px); }
     .btn-view {
-      background: rgba(255, 255, 255, 0.15);
-      color: white !important;
-      border: 2px solid #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      backdrop-filter: blur(5px);
+      background: rgba(255, 255, 255, 0.15); color: white !important; border: 2px solid #ffffff;
+      display: flex; align-items: center; gap: 10px; backdrop-filter: blur(5px);
     }
-    .btn-view:hover { 
-      background: rgba(255, 255, 255, 0.3); 
-      transform: translateY(-3px); 
-    }
-
-    /* Features Section */
-    .features-section {
-      padding: 80px 20px;
-      background: #f8fafc;
-    }
+    .btn-view:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-3px); }
+    .features-section { padding: 80px 20px; background: #f8fafc; }
     .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 30px;
-      max-width: 1150px;
-      margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px; max-width: 1150px; margin: 0 auto;
     }
     .feature-card {
-      background: #ffffff;
-      padding: 40px 30px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-      text-align: center;
-      transition: transform 0.3s, box-shadow 0.3s;
+      background: #ffffff; padding: 40px 30px; border-radius: 16px; border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03); text-align: center; transition: transform 0.3s, box-shadow 0.3s;
     }
-    .feature-card:hover { 
-      transform: translateY(-8px); 
-      box-shadow: 0 15px 35px rgba(20, 45, 90, 0.08); 
+    .feature-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(20, 45, 90, 0.08); }
+    .feature-icon {
+      font-size: 3rem; margin-bottom: 20px; background: #f0f7ff; width: 80px; height: 80px;
+      display: flex; align-items: center; justify-content: center; border-radius: 50%; margin: 0 auto 20px auto;
     }
-    .feature-icon { 
-      font-size: 3rem; 
-      margin-bottom: 20px; 
-      background: #f0f7ff;
-      width: 80px;
-      height: 80px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      margin: 0 auto 20px auto;
-    }
-    .feature-card h3 { 
-      font-size: 1.3rem; 
-      margin-bottom: 12px; 
-      color: var(--text); 
-    }
-    .feature-card p { 
-      color: var(--muted); 
-      font-size: 0.95rem; 
-      line-height: 1.6; 
-    }
-
+    .feature-card h3 { font-size: 1.3rem; margin-bottom: 12px; color: var(--text); }
+    .feature-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
     @media (max-width: 768px) {
       .hero-content h1 { font-size: 2.4rem; }
       .hero-buttons { flex-direction: column; align-items: center; width: 100%; }
@@ -191,9 +76,7 @@
 </head>
 <body>
   
-  <!-- FULL SCREEN HERO SECTION -->
   <div class="hero-wrapper">
-    <!-- Navigation -->
     <nav class="container landing-nav">
       <div class="logo" style="font-size: 1.5rem; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">🎓 ScholarshipReady</div>
       <div style="display: flex; gap: 24px; align-items: center;">
@@ -202,14 +85,13 @@
       </div>
     </nav>
 
-    <!-- Hero Content -->
     <div class="hero-content container">
-      <h1>Stop paying cyber cafés.<br>Get your scholarship ready in 10 minutes.</h1>
-      <p>We don't just find scholarships for you. We help you build a verified document vault, check your eligibility, and generate a ready-to-submit application pack.</p>
+      <!-- NEW HEADLINE -->
+      <h1>Don't miss out on any opportunity.<br>Know exactly which scholarships you're eligible for.</h1>
+      <p>Stop wasting hours reading through confusing rules. We filter scholarships based on your profile, verify your documents with AI, and prepare a ready-to-submit pack so you never get rejected.</p>
       
       <div class="hero-buttons">
         <a href="login.html" class="btn-create">Create Free Account</a>
-        
         <a href="dashboard.html" class="btn-view">
           <span style="font-size: 1.4rem;">🎓</span> View Scholarships
         </a>
@@ -217,28 +99,26 @@
     </div>
   </div>
 
-  <!-- FEATURES SECTION -->
   <section class="features-section">
     <div class="features-grid">
       <div class="feature-card">
-        <div class="feature-icon">📁</div>
-        <h3>Smart Document Vault</h3>
-        <p>Upload your documents once. Our system automatically compresses images to strict government size limits and checks validity.</p>
+        <div class="feature-icon">🎯</div>
+        <h3>Smart Match Filter</h3>
+        <p>Input your family income, category, and education level once. We instantly hide scholarships you don't qualify for, saving you from wasted effort.</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">✨</div>
-        <h3>Instant Eligibility Match</h3>
-        <p>Tell us your income and category. We instantly filter out the scholarships you don't qualify for, saving you hours of reading.</p>
+        <div class="feature-icon">📁</div>
+        <h3>AI Document Vault</h3>
+        <p>Upload your certificates to one secure place. Our system scans them to ensure they are valid and strictly enforces government file-size limits.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">🖨️</div>
         <h3>Ready-to-Submit Pack</h3>
-        <p>Download a custom PDF checklist that tells you exactly which file to upload to which field on the official government portal.</p>
+        <p>Download a personalized PDF that maps your verified files exactly to the fields on the official government portal. No more guessing.</p>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
   <footer class="footer" style="background: #ffffff; border-top: 1px solid var(--border); padding: 30px 0;">
     <div class="container" style="text-align: center;">
       <p><strong>Trust-First:</strong> We never ask for your OTP, NSP password, or Aadhaar biometrics. You stay in control.</p>
@@ -246,9 +126,8 @@
     </div>
   </footer>
 
-  <!-- Supabase Setup -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+  <script src="/env.js"></script>
   <script src="js/supabase.js"></script>
 </body>
 </html>
