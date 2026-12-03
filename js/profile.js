@@ -4,33 +4,37 @@ if (!session) window.location.href = "login.html";
 
 // --- AI OCR VALIDATION ---
 async function validateDocumentWithOCR(file, docName, fileDataUrl) {
-  // Define keywords for each document type
+  // 1. PDFs cannot be read by Tesseract.js image OCR. 
+  // We must skip the scan for PDFs and allow them through.
+  if (file.type === "application/pdf") {
+    console.log("Skipping OCR for PDF file.");
+    return true; 
+  }
+
   const keywords = {
     "Aadhaar Card": ["aadhaar", "government of india", "unique identification", "vid"],
     "Income Certificate": ["income", "tehsildar", "revenue", "annual"],
     "Caste Certificate": ["caste", "sc", "st", "obc", "community"],
     "Bank Passbook": ["bank", "account", "ifsc", "branch", "passbook"],
-    "Last Marksheet": ["marksheet", "marks", "grade", "board", "university"]
+    "Last Marksheet": ["marksheet", "marks", "grade", "board", "university"],
+    "Passport Photo": [] // Photos don't have text, skip validation
   };
 
   const expectedKeywords = keywords[docName] || [];
-  if (expectedKeywords.length === 0) return true; // Skip if no keywords defined
+  if (expectedKeywords.length === 0) return true;
 
   return new Promise((resolve) => {
     Tesseract.recognize(
-      fileDataUrl, // Can be an image URL or Base64 data
-      'eng',       // English language
-      { logger: m => console.log(m) } // Optional: logs progress to console
+      fileDataUrl, 
+      'eng',       
+      { logger: m => console.log(m) }
     ).then(({ data: { text } }) => {
       const lowerText = text.toLowerCase();
-      
-      // Check if ANY of the expected keywords exist in the scanned text
       const isValid = expectedKeywords.some(keyword => lowerText.includes(keyword));
-      
       resolve(isValid);
     }).catch(err => {
       console.error("OCR Error:", err);
-      resolve(false); // Reject if OCR fails to read it
+      resolve(false); 
     });
   });
 }
