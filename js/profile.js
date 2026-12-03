@@ -223,12 +223,31 @@ window.removeDoc = function(docId) {
 
 // Helper to save session
 function saveSession() {
+  // Save to local session so the UI updates instantly
   localStorage.setItem("sr_session", JSON.stringify(session));
-  let users = JSON.parse(localStorage.getItem("sr_users"));
-  const userIndex = users.findIndex(u => u.email === session.email);
-  if (userIndex !== -1) {
-    users[userIndex] = session;
-    localStorage.setItem("sr_users", JSON.stringify(users));
+
+  // Save to Supabase
+  if (session && session.user) {
+    // 1. Update Profile
+    window.db.from('profiles').update({
+      level: session.profile.level,
+      category: session.profile.category,
+      income: session.profile.income
+    }).eq('id', session.user.id).then(({ error }) => {
+      if (error) console.error("Error saving profile to Supabase:", error);
+    });
+
+    // 2. Sync Vault Documents
+    for (const docId in session.vault) {
+      window.db.from('documents').upsert({
+        user_id: session.user.id,
+        doc_key: docId,
+        file_name: session.vault[docId],
+        file_size: "Verified"
+      }, { onConflict: 'user_id, doc_key' }).then(({ error }) => {
+        if (error) console.error("Error saving doc to Supabase:", error);
+      });
+    }
   }
 }
 
