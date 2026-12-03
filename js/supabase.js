@@ -1,10 +1,6 @@
-// Read the variables injected by app-server.js
-const supabaseUrl = window.ENV.SUPABASE_URL;
-const supabaseKey = window.ENV.SUPABASE_ANON_KEY;
+// HARDCODE THE KEYS FOR VERCEL DEPLOYMENT
+const supabaseUrl = "https://tflpibigcnavdhvfloqp.supabase.co";
+const supabaseKey = "sb_publishable_LOlG4ISdUxf6dqFI9QdP3Q_j6AZu8pp"; // Paste your actual long anon key here
 
-// Initialize the Supabase client
-// Note: We use the global 'supabase' object loaded via CDN in the HTML
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
-
-// Make it available to your other scripts
 window.db = supabaseClient;
