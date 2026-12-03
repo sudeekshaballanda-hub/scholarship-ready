@@ -201,23 +201,27 @@
     eligibleTable.innerHTML = eligibleHtml;
 
     // 5. Mark as Applied Function
+        // 5. Mark as Applied Function
     window.markAsApplied = function(id) {
       const dateStr = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
       session.applied[id] = dateStr;
       
+      // 1. Save to localStorage
       localStorage.setItem("sr_session", JSON.stringify(session));
       
-      // Update master user list so it remembers for next login
-      let users = JSON.parse(localStorage.getItem("sr_users"));
-      const userIndex = users.findIndex(u => u.email === session.email);
-      if (userIndex !== -1) {
-        users[userIndex] = session;
-        localStorage.setItem("sr_users", JSON.stringify(users));
+      // 2. Save to Supabase Database
+      if (session && session.user) {
+        window.db.from('profiles').update({
+          applied_docs: JSON.stringify(session.applied) // Save the array as a JSON string
+        }).eq('id', session.user.id).then(({ error }) => {
+          if (error) console.error("Error saving applied status to DB:", error);
+        });
       }
 
       // Reload page to refresh tables
       window.location.reload();
     };
+    
   </script>
 </body>
 </html>

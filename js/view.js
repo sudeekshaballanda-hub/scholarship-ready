@@ -191,24 +191,23 @@ console.log("view.js loaded");
     });
   };
 
-      window.markAsAppliedView = function() {
+    window.markAsAppliedView = function() {
     const session = JSON.parse(localStorage.getItem("sr_session"));
     if (!session) return;
     
     if (!session.applied) session.applied = {};
     const dateStr = new Date().toISOString().split('T')[0];
     
-    // 'sch.id' works here because this file ALREADY has access to the 'sch' variable
     session.applied[sch.id] = dateStr; 
-    
     localStorage.setItem("sr_session", JSON.stringify(session));
     
-    // Update master user list
-    let users = JSON.parse(localStorage.getItem("sr_users"));
-    const userIndex = users.findIndex(u => u.email === session.email);
-    if (userIndex !== -1) {
-      users[userIndex] = session;
-      localStorage.setItem("sr_users", JSON.stringify(users));
+    // Save to Supabase
+    if (session && session.user) {
+      window.db.from('profiles').update({
+        applied_docs: JSON.stringify(session.applied)
+      }).eq('id', session.user.id).then(({ error }) => {
+        if (error) console.error("Error saving applied status:", error);
+      });
     }
     
     alert("Marked as applied! You can track this in 'My Applications'.");

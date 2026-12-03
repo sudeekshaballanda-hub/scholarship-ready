@@ -99,6 +99,7 @@ loginForm.addEventListener("submit", async (e) => {
       .single();
 
     // Save to localStorage to keep the UI working
+        // Save to localStorage to keep the UI working
     const session = {
       user: data.user,
       name: profileData ? profileData.name : "Student", 
@@ -108,6 +109,7 @@ loginForm.addEventListener("submit", async (e) => {
         category: profileData?.category || "",
         income: profileData?.income || ""
       },
+      applied: profileData?.applied_docs ? JSON.parse(profileData.applied_docs) : {}, // <-- ADD THIS
       vault: {}
     };
     
