@@ -4,39 +4,45 @@ if (!session) window.location.href = "login.html";
 
 // --- AI OCR VALIDATION ---
 async function validateDocumentWithOCR(file, docName, fileDataUrl) {
-  // 1. PDFs cannot be read by Tesseract.js image OCR. 
-  // We must skip the scan for PDFs and allow them through.
-  if (file.type === "application/pdf") {
-    console.log("Skipping OCR for PDF file.");
-    return true; 
-  }
-
   const keywords = {
-    "Aadhaar Card": ["aadhaar", "government of india", "unique identification", "vid"],
-    "Income Certificate": ["income", "tehsildar", "revenue", "annual"],
-    "Caste Certificate": ["caste", "sc", "st", "obc", "community"],
-    "Bank Passbook": ["bank", "account", "ifsc", "branch", "passbook"],
-    "Last Marksheet": ["marksheet", "marks", "grade", "board", "university"],
-    "Passport Photo": [] // Photos don't have text, skip validation
+    "Aadhaar Card": ["aadhaar", "government of india", "unique identification", "vid", "enrolment"],
+    "Income Certificate": ["income", "tehsildar", "revenue", "annual", "salary"],
+    "Caste Certificate": ["caste", "sc", "st", "obc", "community", "certificate"],
+    "Bank Passbook": ["bank", "account", "ifsc", "branch", "passbook", "savings"],
+    "Last Marksheet": ["marksheet", "marks", "grade", "board", "university", "semester"],
+    "Passport Photo": [] 
   };
 
   const expectedKeywords = keywords[docName] || [];
-  if (expectedKeywords.length === 0) return true;
+  if (expectedKeywords.length === 0) return true; 
 
-  return new Promise((resolve) => {
-    Tesseract.recognize(
-      fileDataUrl, 
-      'eng',       
-      { logger: m => console.log(m) }
-    ).then(({ data: { text } }) => {
-      const lowerText = text.toLowerCase();
-      const isValid = expectedKeywords.some(keyword => lowerText.includes(keyword));
-      resolve(isValid);
-    }).catch(err => {
-      console.error("OCR Error:", err);
-      resolve(false); 
-    });
-  });
+  let extractedText = "";
+
+  try {
+    if (file.type === "application/pdf") {
+      // --- EXTRACT TEXT FROM PDF ---
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+      const page = await pdf.getPage(1); // Read only the first page
+      const textContent = await page.getTextContent();
+      extractedText = textContent.items.map(item => item.str).join(" ");
+      
+    } else if (file.type.startsWith("image/")) {
+      // --- EXTRACT TEXT FROM IMAGE (Tesseract) ---
+      const result = await Tesseract.recognize(fileDataUrl, 'eng');
+      extractedText = result.data.text;
+    }
+
+    const lowerText = extractedText.toLowerCase();
+    console.log(`🔍 Scanned text for ${docName}:`, lowerText.substring(0, 100) + "...");
+
+    // Check if ANY of the expected keywords exist
+    return expectedKeywords.some(keyword => lowerText.includes(keyword));
+
+  } catch (err) {
+    console.error("Validation Error:", err);
+    return false; // Reject if reading fails
+  }
 }
 
 // 2. Setup Personal Details
