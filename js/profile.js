@@ -94,13 +94,13 @@ function renderVault() {
 
 // --- AI OCR VALIDATION ---
 async function validateDocumentWithOCR(file, docName, fileDataUrl) {
-  const keywords = {
-    "Aadhaar Card": ["aadhaar", "government of india", "unique identification", "vid", "enrolment"],
-    "Income Certificate": ["income", "tehsildar", "revenue", "annual", "salary"],
-    "Caste Certificate": ["caste", "sc", "st", "obc", "community", "certificate"],
-    "Bank Passbook": ["bank", "account", "ifsc", "branch", "passbook", "savings"],
-    "Last Marksheet": ["marksheet", "marks", "grade", "board", "university", "semester"],
-    "Passport Photo": [] 
+    const keywords = {
+    "Aadhaar Card": ["aadhaar", "government", "india", "unique", "identification", "vid", "enrolment", "male", "female", "dob", "year of birth", "address", "pin code"],
+    "Income Certificate": ["income", "tehsildar", "revenue", "annual", "salary", "certificate", "form", "office"],
+    "Caste Certificate": ["caste", "sc", "st", "obc", "community", "certificate", "district", "state"],
+    "Bank Passbook": ["bank", "account", "ifsc", "branch", "passbook", "savings", "customer", "name", "micr"],
+    "Last Marksheet": ["marksheet", "marks", "grade", "board", "university", "semester", "roll", "exam", "subject", "pass", "fail"],
+    "Passport Photo": []
   };
 
   const expectedKeywords = keywords[docName] || [];
