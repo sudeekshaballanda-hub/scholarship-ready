@@ -191,6 +191,32 @@ console.log("view.js loaded");
     });
   };
 
+    // 6. Send Email Pack
+  window.emailPack = function() {
+    const session = JSON.parse(localStorage.getItem("sr_session"));
+    if (!session) {
+      alert("Please log in first.");
+      return;
+    }
+
+    alert("Sending email... Please wait.");
+
+    const templateParams = {
+      to_name: session.name,
+      to_email: session.email,
+      scholarship_name: sch.name
+    };
+
+    // Make sure you have replaced 'YOUR_TEMPLATE_ID' with your actual ID from EmailJS
+    emailjs.send('scholarship_service', 'YOUR_TEMPLATE_ID', templateParams)
+      .then(function(response) {
+         alert(`✅ Success! The application pack checklist has been emailed to ${session.email}.`);
+      }, function(error) {
+         console.log('FAILED...', error);
+         alert("❌ Failed to send email. Please check the console for details.");
+      });
+  };
+
     window.markAsAppliedView = function() {
     const session = JSON.parse(localStorage.getItem("sr_session"));
     if (!session) return;
