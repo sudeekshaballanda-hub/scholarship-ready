@@ -60,7 +60,7 @@ function renderVault() {
         <h4>${doc.name}</h4>
         <p>${doc.note}</p>
         
-        <input type="file" id="file-${doc.id}" class="file-input" accept=".pdf,.jpg,.png" onchange="handleUpload('${doc.id}', this)" />
+        <input type="file" id="file-${doc.id}" class="file-input" accept="${doc.id === 'photo' ? 'image/jpeg, image/png' : '.pdf,.jpg,.png'}" onchange="handleUpload('${doc.id}', this)" />
         
         <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px;">
           <button class="upload-btn" onclick="document.getElementById('file-${doc.id}').click()">
