@@ -208,7 +208,7 @@ console.log("view.js loaded");
     };
 
     // Make sure you have replaced 'YOUR_TEMPLATE_ID' with your actual ID from EmailJS
-    emailjs.send('scholarship_service', 'YOUR_TEMPLATE_ID', templateParams)
+    emailjs.send('scholarship_service', 'template_ae20hlb', templateParams)
       .then(function(response) {
          alert(`✅ Success! The application pack checklist has been emailed to ${session.email}.`);
       }, function(error) {
