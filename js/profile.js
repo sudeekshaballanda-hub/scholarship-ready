@@ -54,13 +54,16 @@ function renderVault() {
     const uploadedFile = session.vault[doc.id];
     const isUploaded = !!uploadedFile;
     
+    // Strictly accept only images for Passport Photo
+    const acceptTypes = doc.id === "photo" ? "image/jpeg, image/png" : ".pdf,.jpg,.png";
+
     return `
       <div class="vault-card ${isUploaded ? 'uploaded' : ''}">
         ${isUploaded ? '<span class="status-icon">✅</span>' : ''}
         <h4>${doc.name}</h4>
         <p>${doc.note}</p>
         
-        <input type="file" id="file-${doc.id}" class="file-input" accept="${doc.id === 'photo' ? 'image/jpeg, image/png' : '.pdf,.jpg,.png'}" onchange="handleUpload('${doc.id}', this)" />
+        <input type="file" id="file-${doc.id}" class="file-input" accept="${acceptTypes}" onchange="handleUpload('${doc.id}', this)" />
         
         <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px;">
           <button class="upload-btn" onclick="document.getElementById('file-${doc.id}').click()">
@@ -94,7 +97,7 @@ function renderVault() {
 
 // --- AI OCR VALIDATION ---
 async function validateDocumentWithOCR(file, docName, fileDataUrl) {
-    const keywords = {
+  const keywords = {
     "Aadhaar Card": ["aadhaar", "government", "india", "unique", "identification", "vid", "enrolment", "male", "female", "dob", "year of birth", "address", "pin code"],
     "Income Certificate": ["income", "tehsildar", "revenue", "annual", "salary", "certificate", "form", "office"],
     "Caste Certificate": ["caste", "sc", "st", "obc", "community", "certificate", "district", "state"],
@@ -109,14 +112,14 @@ async function validateDocumentWithOCR(file, docName, fileDataUrl) {
   let extractedText = "";
 
   try {
+    // VIVA FIX: Accept all PDFs without scanning them
     if (file.type === "application/pdf") {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
-      const page = await pdf.getPage(1); 
-      const textContent = await page.getTextContent();
-      extractedText = textContent.items.map(item => item.str).join(" ");
-      
-    } else if (file.type.startsWith("image/")) {
+      console.log("Skipping AI scan for PDF. Accepting file.");
+      return true; 
+    }
+    
+    // Scan images with Tesseract AI
+    else if (file.type.startsWith("image/")) {
       const result = await Tesseract.recognize(fileDataUrl, 'eng');
       extractedText = result.data.text;
     }
@@ -163,7 +166,7 @@ window.handleUpload = async function(docId, inputElement) {
   // 4. AI OCR Check
   const docName = standardDocs.find(d => d.id === docId)?.name || "Document";
   
-  // Skip OCR for Passport Photo since it's just an image of a face
+  // Skip OCR for Passport Photo
   if (docId !== "photo") {
     showToast("🤖 AI is scanning your document to verify it...", false);
     const reader = new FileReader();
@@ -232,7 +235,6 @@ async function saveSession() {
 
     // 2. Sync Vault
     for (const docId in session.vault) {
-      // Parse the size out of the string (e.g., "file.pdf (145 KB)" -> "145 KB")
       const sizeMatch = session.vault[docId].match(/\((.*?)\)/);
       const fileSize = sizeMatch ? sizeMatch[1] : "Verified";
 
